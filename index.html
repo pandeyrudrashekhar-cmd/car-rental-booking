@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CAS – Car Rental Software</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{background:#0f172a;color:#e5e7eb}
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1200px;margin:0 auto;padding:0 1.5rem}
+    header{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.95);backdrop-filter:blur(16px);border-bottom:1px solid rgba(148,163,184,.2)}
+    .nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
+    .logo{font-weight:700;font-size:1.25rem;color:#38bdf8;white-space:nowrap}
+    .welcome-text{font-size:.9rem;color:#e5e7eb;flex:1;text-align:center;display:none}
+    .nav-main{display:flex;align-items:center;gap:1rem;flex:1}
+    .nav-links{display:flex;gap:1.5rem;font-size:.95rem;justify-content:flex-end;flex:1}
+    .nav-links a{position:relative;padding-bottom:2px}
+    .nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:#38bdf8;transition:.25s}
+    .nav-links a:hover::after{width:100%}
+    .nav-actions{display:flex;gap:.75rem}
+    .btn{border-radius:999px;padding:.5rem 1.1rem;font-size:.85rem;font-weight:500;border:1px solid transparent;cursor:pointer;transition:.2s}
+    .btn-outline{background:transparent;border-color:#38bdf8;color:#e5e7eb}
+    .btn-outline:hover{background:rgba(56,189,248,.1)}
+    .btn-primary{background:linear-gradient(120deg,#0ea5e9,#22c55e);color:#0f172a}
+    .btn-primary:hover{filter:brightness(1.1)}
+    .btn-danger{background:#ef4444;border-color:#ef4444;color:#f9fafb}
+    main{padding-bottom:4rem}
+    .hero{padding:2.5rem 0 2rem;display:grid;grid-template-columns:1.3fr 1fr;gap:3rem;align-items:center}
+    .hero-title{font-size:2.2rem;line-height:1.1;margin-bottom:1rem}
+    .hero-title span{color:#38bdf8}
+    .hero-sub{color:#9ca3af;margin-bottom:1.5rem;font-size:.95rem}
+    .badge{font-size:.75rem;border-radius:999px;border:1px solid rgba(148,163,184,.4);padding:.25rem .6rem;color:#cbd5f5;background:rgba(15,23,42,.9);margin-right:.5rem}
+    .hero-card{background:#020617;border-radius:1.25rem;padding:1.5rem;border:1px solid rgba(148,163,184,.5)}
+    section{padding:2.5rem 0 1.5rem}
+    .section-header{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:1.5rem}
+    .section-title{font-size:1.2rem;font-weight:600}
+    .section-sub{font-size:.9rem;color:#9ca3af}
+    .card{background:#020617;border-radius:1rem;border:1px solid rgba(148,163,184,.35);padding:1.25rem;margin-bottom:1rem}
+    .card-title{font-weight:600;font-size:1rem}
+    .card-meta{font-size:.8rem;color:#9ca3af}
+    .card-price{font-size:.95rem;font-weight:600;margin-top:.25rem;color:#e5e7eb}
+    .pill{font-size:.7rem;border-radius:999px;padding:.2rem .45rem;border:1px solid rgba(148,163,184,.4);color:#9ca3af}
+    .grid{display:grid;gap:1rem}
+    .cars-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    label{font-size:.8rem;color:#cbd5f5;display:block;margin-bottom:.25rem}
+    input,select,textarea{width:100%;padding:.45rem .65rem;border-radius:.6rem;border:1px solid rgba(148,163,184,.4);background:#020617;color:#e5e7eb;font-size:.85rem}
+    textarea{resize:vertical;min-height:80px}
+    .rating-stars{display:flex;gap:.1rem;font-size:1rem;color:#fbbf24;cursor:pointer}
+    .rating-stars span.inactive{color:#4b5563}
+    .table-wrap{overflow-x:auto;border-radius:1rem;border:1px solid rgba(148,163,184,.4);background:#020617}
+    table{width:100%;border-collapse:collapse;font-size:.85rem}
+    th,td{padding:.6rem .75rem;text-align:left}
+    th{font-weight:500;color:#cbd5f5;background:rgba(15,23,42,.9);border-bottom:1px solid rgba(148,163,184,.4)}
+    tr:nth-child(even){background:rgba(15,23,42,.7)}
+    .badge-role{font-size:.7rem;padding:.15rem .5rem;border-radius:999px;background:rgba(37,99,235,.18);border:1px solid rgba(129,140,248,.7);color:#c7d2fe}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.75);display:none;align-items:center;justify-content:center;z-index:60}
+    .modal{background:#020617;border-radius:1.25rem;border:1px solid rgba(148,163,184,.6);padding:1.5rem;width:100%;max-width:420px}
+    .tabs{display:inline-flex;padding:.2rem;border-radius:999px;background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.35);margin-bottom:1rem}
+    .tab{font-size:.8rem;padding:.3rem .9rem;border-radius:999px;border:none;background:transparent;color:#9ca3af;cursor:pointer}
+    .tab.active{background:linear-gradient(120deg,#0ea5e9,#22c55e);color:#0f172a}
+    .footer{padding:1.5rem 0;font-size:.8rem;color:#6b7280;border-top:1px solid rgba(148,163,184,.25);margin-top:2rem}
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .nav-main{flex-direction:column;align-items:flex-start}
+      .welcome-text{text-align:left}
+    }
+    @media(max-width:640px){
+      .nav-links{display:none}
+      header .nav{flex-wrap:wrap;height:auto;padding:.5rem 0}
+      .nav-actions{margin-left:auto}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <div class="logo">CAS<span style="color:#fbbf24">Rentals</span></div>
+    <div class="nav-main">
+      <span id="welcomeUser" class="welcome-text">Welcome, </span>
+      <nav class="nav-links">
+        <a href="#availability">Cars</a>
+        <a href="#reservation">Reservation</a>
+        <a href="#feedback">Feedback</a>
+        <a href="#reports">Reports</a>
+      </nav>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-outline" type="button" onclick="openAuth('login')">Log in</button>
+      <button class="btn btn-primary" type="button" onclick="openAuth('signup')">Sign up</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <h1 class="hero-title">
+        Smart <span>Car Rental Software</span> for campus & city fleets
+      </h1>
+      <p class="hero-sub">
+        CASRentals lets customers book cars, drivers see their trips, and managers track the fleet in one interface.
+      </p>
+      <span class="badge">Lookup availability</span>
+      <span class="badge">Reservation & cancellation</span>
+      <span class="badge">Ratings & reports</span>
+    </div>
+    <div class="hero-card">
+      <div>Cars available: <strong id="statAvailable">0</strong></div>
+      <div>Active reservations: <strong id="statActive">0</strong></div>
+      <div>Average rating: <strong id="statRating">0.0 ★</strong></div>
+    </div>
+  </section>
+
+  <!-- AVAILABILITY -->
+  <section id="availability">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Check car availability</h2>
+        <p class="section-sub">Filter cars and click Book to start a reservation.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-row">
+        <div>
+          <label for="filterType">Vehicle type</label>
+          <select id="filterType">
+            <option value="all">Any type</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Sedan">Sedan</option>
+            <option value="SUV">SUV</option>
+            <option value="Luxury">Luxury</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterPrice">Max price (₹/day)</label>
+          <input type="number" id="filterPrice" placeholder="e.g. 3000" />
+        </div>
+      </div>
+      <div style="margin-top:1rem;">
+        <button class="btn btn-outline" type="button" id="btnFilterAvailable">Only available</button>
+        <button class="btn btn-outline" type="button" id="btnFilterTopRated">Top rated</button>
+        <button class="btn btn-outline" type="button" id="btnFilterReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid cars-grid" id="carsGrid"></div>
+  </section>
+
+  <!-- RESERVATION -->
+  <section id="reservation">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Reservation & cancellation</h2>
+        <p class="section-sub">Confirm bookings and cancel with reservation ID.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Book a car</h3>
+      <form id="reservationForm">
+        <div class="field-row" style="margin-top:.75rem;">
+          <div>
+            <label for="resCustomerName">Customer name</label>
+            <input id="resCustomerName" required />
+          </div>
+          <div>
+            <label for="resCustomerEmail">Email</label>
+            <input id="resCustomerEmail" type="email" required />
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:.75rem;">
+          <div>
+            <label for="resCar">Car</label>
+            <select id="resCar" required></select>
+          </div>
+          <div>
+            <label for="resDriver">Driver (optional)</label>
+            <select id="resDriver">
+              <option value="">No driver needed</option>
+              <option>Ravi Kumar</option>
+              <option>Anita Sharma</option>
+              <option>Imran Ali</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:.75rem;">
+          <div>
+            <label for="resStart">Start date</label>
+            <input type="date" id="resStart" required />
+          </div>
+          <div>
+            <label for="resEnd">End date</label>
+            <input type="date" id="resEnd" required />
+          </div>
+        </div>
+        <div style="margin-top:.75rem;">
+          <label for="resNotes">Special instructions</label>
+          <textarea id="resNotes"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top:1rem;">Confirm booking</button>
+        <p id="resMessage" style="margin-top:.6rem;font-size:.8rem;"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">View / cancel booking</h3>
+      <form id="cancelForm">
+        <label for="cancelId">Reservation ID</label>
+        <input id="cancelId" placeholder="e.g. CAS-1000" required />
+        <button class="btn btn-outline" type="submit" style="margin-top:.75rem;">View</button>
+        <button class="btn btn-danger" type="button" id="btnCancelReservation" style="margin-top:.75rem;margin-left:.5rem;">Cancel</button>
+        <div id="cancelInfo" style="margin-top:.75rem;font-size:.8rem;"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section id="feedback">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Customer rating & feedback</h2>
+        <p class="section-sub">Rate rides and see recent feedback.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Rate your ride</h3>
+      <form id="feedbackForm" style="margin-top:.75rem;">
+        <div class="field-row">
+          <div>
+            <label for="fbReservationId">Reservation ID</label>
+            <input id="fbReservationId" required />
+          </div>
+          <div>
+            <label for="fbCar">Car</label>
+            <select id="fbCar" required></select>
+          </div>
+        </div>
+        <div style="margin-top:.75rem;">
+          <label>Overall rating</label>
+          <div class="rating-stars" id="ratingStars">
+            <span data-value="1" class="inactive">★</span>
+            <span data-value="2" class="inactive">★</span>
+            <span data-value="3" class="inactive">★</span>
+            <span data-value="4" class="inactive">★</span>
+            <span data-value="5" class="inactive">★</span>
+          </div>
+          <input type="hidden" id="fbRating" value="0" />
+        </div>
+        <div style="margin-top:.75rem;">
+          <label for="fbComment">Comments</label>
+          <textarea id="fbComment"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top:.75rem;">Submit feedback</button>
+        <p id="fbMessage" style="margin-top:.6rem;font-size:.8rem;color:#4ade80;"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Recent feedback</h3>
+      <div id="feedbackList" style="margin-top:.75rem;font-size:.85rem;">
+        <p style="color:#9ca3af;">No feedback yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="reports">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Manager reports</h2>
+        <p class="section-sub">Simple utilization and fleet view.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Summary</h3>
+      <p>Total cars: <strong id="repTotalCars">0</strong></p>
+      <p>Utilization: <strong id="repUtilization">0%</strong></p>
+      <p>Revenue (today): <strong id="repRevenue">₹0</strong></p>
+      <p>Average rating: <strong id="repAvgRating">0.0 ★</strong></p>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Fleet</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+          <tr><th>Car</th><th>Type</th><th>Status</th><th>Rate (₹/day)</th></tr>
+          </thead>
+          <tbody id="fleetTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer container">
+  <p>© 2025 CASRentals – CAS case study.</p>
+</div>
+
+<!-- LOGIN / SIGNUP MODAL -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 id="authTitle">Log in</h3>
+      <button type="button" onclick="closeAuth()" style="background:none;border:none;color:#9ca3af;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" type="button" onclick="openAuth('login')">Login</button>
+      <button class="tab" id="tabSignup" type="button" onclick="openAuth('signup')">Sign up</button>
+    </div>
+
+    <form id="loginForm">
+      <label for="loginRole">Role</label>
+      <select id="loginRole" required>
+        <option value="customer">Customer</option>
+        <option value="manager">Manager</option>
+        <option value="driver">Driver</option>
+      </select>
+      <label for="loginEmail" style="margin-top:.75rem;">Email</label>
+      <input id="loginEmail" type="email" required />
+      <label for="loginPassword" style="margin-top:.75rem;">Password</label>
+      <input id="loginPassword" type="password" required />
+      <button class="btn btn-primary" type="submit" style="margin-top:1rem;width:100%;">Log in</button>
+      <p id="loginMessage" style="margin-top:.6rem;font-size:.8rem;color:#4ade80;"></p>
+    </form>
+
+    <form id="signupForm" style="display:none;">
+      <label for="signupRole">Role</label>
+      <select id="signupRole" required>
+        <option value="customer">Customer</option>
+        <option value="manager">Manager</option>
+        <option value="driver">Driver</option>
+      </select>
+      <div class="field-row" style="margin-top:.75rem;">
+        <div>
+          <label for="signupName">Full name</label>
+          <input id="signupName" required />
+        </div>
+        <div>
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" type="email" required />
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:.75rem;">
+        <div>
+          <label for="signupPassword">Password</label>
+          <input id="signupPassword" type="password" required />
+        </div>
+        <div>
+          <label for="signupPhone">Phone</label>
+          <input id="signupPhone" type="tel" />
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit" style="margin-top:1rem;width:100%;">Create account</button>
+      <p id="signupMessage" style="margin-top:.6rem;font-size:.8rem;color:#4ade80;"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+  /* DATA */
+  const cars = [
+    {id:"C1",name:"Swift VXI",type:"Hatchback",rate:1500,status:"available",rating:4.4,transmission:"Manual"},
+    {id:"C2",name:"Hyundai i20",type:"Hatchback",rate:1700,status:"available",rating:4.2,transmission:"Automatic"},
+    {id:"C3",name:"Honda City",type:"Sedan",rate:2500,status:"reserved",rating:4.8,transmission:"Automatic"},
+    {id:"C4",name:"Toyota Innova",type:"SUV",rate:3200,status:"available",rating:4.6,transmission:"Manual"},
+    {id:"C5",name:"Mahindra XUV700",type:"SUV",rate:3800,status:"maintenance",rating:4.9,transmission:"Automatic"},
+    {id:"C6",name:"Mercedes C-Class",type:"Luxury",rate:6500,status:"available",rating:4.9,transmission:"Automatic"}
+  ];
+  let reservations = [];
+  let feedbacks = [];
+  let currentQuickFilter = "all";
+
+  /* UI HELPERS */
+  function scrollToSection(id){
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:"smooth"});
+  }
+
+  function renderCars(list){
+    const grid = document.getElementById("carsGrid");
+    grid.innerHTML = "";
+    list.forEach(car=>{
+      const statusColor = car.status==="available"?"#4ade80":car.status==="reserved"?"#fbbf24":"#f97316";
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-title">${car.name}</div>
+        <div class="card-meta">${car.type} · ${car.transmission} · ${car.rating.toFixed(1)} ★</div>
+        <div class="card-price">₹${car.rate} / day</div>
+        <div style="margin-top:.5rem;">
+          <span class="pill" style="border-color:${statusColor};color:${statusColor}">● ${car.status}</span>
+          <button class="btn btn-outline" type="button" style="float:right;">Book</button>
+        </div>`;
+      card.querySelector("button").addEventListener("click",()=>prefillReservation(car.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function populateCarSelects(){
+    const resSelect = document.getElementById("resCar");
+    const fbSelect = document.getElementById("fbCar");
+    resSelect.innerHTML = '<option value="">Select car</option>';
+    fbSelect.innerHTML = '<option value="">Select car</option>';
+    cars.forEach(c=>{
+      const o1 = document.createElement("option");
+      o1.value = c.id;
+      o1.textContent = `${c.name} (${c.type})`;
+      resSelect.appendChild(o1);
+      const o2 = o1.cloneNode(true);
+      fbSelect.appendChild(o2);
+    });
+  }
+
+  function buildFleetTable(){
+    const body = document.getElementById("fleetTableBody");
+    body.innerHTML = "";
+    cars.forEach(c=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${c.name}</td><td>${c.type}</td><td>${c.status}</td><td>₹${c.rate}</td>`;
+      body.appendChild(tr);
+    });
+  }
+
+  function updateStats(){
+    const available = cars.filter(c=>c.status==="available").length;
+    const activeRes = reservations.filter(r=>r.status==="active").length;
+    const avgRating = feedbacks.length ? feedbacks.reduce((s,f)=>s+f.rating,0)/feedbacks.length : 0;
+    document.getElementById("statAvailable").textContent = available;
+    document.getElementById("statActive").textContent = activeRes;
+    document.getElementById("statRating").textContent = avgRating.toFixed(1)+" ★";
+    document.getElementById("repTotalCars").textContent = cars.length;
+    const util = cars.length ? Math.round(activeRes/cars.length*100) : 0;
+    document.getElementById("repUtilization").textContent = util+"%";
+    const revenue = reservations.filter(r=>r.status==="active").reduce((s,r)=>{
+      const car = cars.find(c=>c.id===r.carId); return s+(car?car.rate:0);
+    },0);
+    document.getElementById("repRevenue").textContent = "₹"+revenue;
+    document.getElementById("repAvgRating").textContent = avgRating.toFixed(1)+" ★";
+  }
+
+  /* FILTERS */
+  function applyFilters(){
+    const type = document.getElementById("filterType").value;
+    const price = parseInt(document.getElementById("filterPrice").value,10);
+    let list = cars.slice();
+    if(type!=="all") list = list.filter(c=>c.type===type);
+    if(!isNaN(price)) list = list.filter(c=>c.rate<=price);
+    if(currentQuickFilter==="available") list = list.filter(c=>c.status==="available");
+    if(currentQuickFilter==="topRated") list = list.filter(c=>c.rating>=4.7);
+    renderCars(list);
+  }
+
+  function setQuickFilter(mode){
+    currentQuickFilter = mode;
+    applyFilters();
+  }
+
+  function prefillReservation(carId){
+    document.getElementById("resCar").value = carId;
+    scrollToSection("reservation");
+  }
+
+  /* RESERVATIONS */
+  function createReservation(e){
+    e.preventDefault();
+    const name = document.getElementById("resCustomerName").value;
+    const email = document.getElementById("resCustomerEmail").value;
+    const carId = document.getElementById("resCar").value;
+    const start = document.getElementById("resStart").value;
+    const end = document.getElementById("resEnd").value;
+    const driver = document.getElementById("resDriver").value;
+    const notes = document.getElementById("resNotes").value;
+    const msg = document.getElementById("resMessage");
+
+    if (!name || !email || !carId || !start || !end) {
+      msg.textContent = "Please fill all required fields.";
+      msg.style.color = "#f97316";
+      return;
+    }
+
+    const id = "CAS-"+(1000+reservations.length);
+    reservations.push({id,carId,start,end,name,email,driver,notes,status:"active"});
+
+    msg.textContent = `Car has been booked successfully. Your reservation ID is ${id}.`;
+    msg.style.color = "#4ade80";
+
+    updateStats();
+    buildFleetTable();
+  }
+
+  function lookupReservation(e){
+    e.preventDefault();
+    const id = document.getElementById("cancelId").value.trim();
+    const info = document.getElementById("cancelInfo");
+    const res = reservations.find(r=>r.id===id);
+    if(!res){info.textContent="No reservation found.";return;}
+    const car = cars.find(c=>c.id===res.carId);
+    info.innerHTML = `<strong>Status:</strong> ${res.status}<br>
+      <strong>Car:</strong> ${car?car.name:"-"}<br>
+      <strong>Customer:</strong> ${res.name} (${res.email})<br>
+      <strong>Dates:</strong> ${res.start} → ${res.end}`;
+  }
+
+  function cancelReservation(){
+    const id = document.getElementById("cancelId").value.trim();
+    const info = document.getElementById("cancelInfo");
+    const res = reservations.find(r=>r.id===id);
+    if(!res){info.textContent="No reservation found to cancel.";return;}
+    res.status="cancelled";
+    info.textContent = "Reservation "+id+" has been cancelled.";
+    updateStats();
+  }
+
+  /* FEEDBACK */
+  function setupRatingStars(){
+    const stars = document.querySelectorAll("#ratingStars span");
+    stars.forEach(star=>{
+      star.addEventListener("click",()=>{
+        const v = parseInt(star.dataset.value,10);
+        document.getElementById("fbRating").value = v;
+        stars.forEach(s=>{
+          const sv = parseInt(s.dataset.value,10);
+          if(sv<=v) s.classList.remove("inactive"); else s.classList.add("inactive");
+        });
+      });
+    });
+  }
+
+  function submitFeedback(e){
+    e.preventDefault();
+    const rid = document.getElementById("fbReservationId").value.trim();
+    const carId = document.getElementById("fbCar").value;
+    const rating = parseInt(document.getElementById("fbRating").value,10);
+    const comment = document.getElementById("fbComment").value;
+    if(rating<=0){alert("Please select a rating.");return;}
+    feedbacks.push({rid,carId,rating,comment});
+    document.getElementById("fbMessage").textContent="Feedback saved.";
+    const list = document.getElementById("feedbackList");
+    list.innerHTML="";
+    feedbacks.slice(-4).reverse().forEach(f=>{
+      const car = cars.find(c=>c.id===f.carId);
+      const div = document.createElement("div");
+      div.innerHTML = `<strong>${car?car.name:"Unknown"}</strong> – ${f.rating} ★<br>${f.comment||"<no comment>"}`;
+      list.appendChild(div);
+    });
+    updateStats();
+  }
+
+  /* AUTH */
+  function openAuth(mode){
+    document.getElementById("authModal").style.display="flex";
+    const lf=document.getElementById("loginForm");
+    const sf=document.getElementById("signupForm");
+    const tl=document.getElementById("tabLogin");
+    const ts=document.getElementById("tabSignup");
+    const title=document.getElementById("authTitle");
+    if(mode==="login"){
+      lf.style.display="block"; sf.style.display="none"; tl.classList.add("active"); ts.classList.remove("active"); title.textContent="Log in";
+    }else{
+      lf.style.display="none"; sf.style.display="block"; ts.classList.add("active"); tl.classList.remove("active"); title.textContent="Sign up";
+    }
+  }
+
+  function closeAuth(){
+    document.getElementById("authModal").style.display="none";
+    document.getElementById("loginMessage").textContent="";
+    document.getElementById("signupMessage").textContent="";
+  }
+
+  function handleLogin(e){
+    e.preventDefault();
+    const role = document.getElementById("loginRole").value;
+    const email = document.getElementById("loginEmail").value;
+    const username = email.split("@")[0];
+    const welcomeEl = document.getElementById("welcomeUser");
+    welcomeEl.textContent = "Welcome, "+username;
+    welcomeEl.style.display="block";
+    document.getElementById("loginMessage").textContent="Logged in successfully as "+role+".";
+    setTimeout(closeAuth,800);
+  }
+
+  function handleSignup(e){
+    e.preventDefault();
+    const role = document.getElementById("signupRole").value;
+    const name = document.getElementById("signupName").value;
+    const email = document.getElementById("signupEmail").value;
+    const username = name || email.split("@")[0];
+    const welcomeEl = document.getElementById("welcomeUser");
+    welcomeEl.textContent = "Welcome, "+username;
+    welcomeEl.style.display="block";
+    document.getElementById("signupMessage").textContent="Account created. Logged in as "+role+".";
+    setTimeout(closeAuth,800);
+  }
+
+  /* INIT */
+  window.addEventListener("load",()=>{
+    renderCars(cars);
+    populateCarSelects();
+    buildFleetTable();
+    updateStats();
+    setupRatingStars();
+
+    document.getElementById("filterType").addEventListener("change",applyFilters);
+    document.getElementById("filterPrice").addEventListener("input",applyFilters);
+    document.getElementById("btnFilterAvailable").addEventListener("click",()=>setQuickFilter("available"));
+    document.getElementById("btnFilterTopRated").addEventListener("click",()=>setQuickFilter("topRated"));
+    document.getElementById("btnFilterReset").addEventListener("click",()=>setQuickFilter("all"));
+
+    document.getElementById("reservationForm").addEventListener("submit",createReservation);
+    document.getElementById("cancelForm").addEventListener("submit",lookupReservation);
+    document.getElementById("btnCancelReservation").addEventListener("click",cancelReservation);
+    document.getElementById("feedbackForm").addEventListener("submit",submitFeedback);
+    document.getElementById("loginForm").addEventListener("submit",handleLogin);
+    document.getElementById("signupForm").addEventListener("submit",handleSignup);
+  });
+</script>
+</body>
+</html>
